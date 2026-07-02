@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>GitChess Pro</title>
+
+  <link rel="stylesheet" href="./style.css" />
+
+  <!-- Supabase JS SDK CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">♞</div>
+        <div>
+          <h1>GitChess Pro</h1>
+          <p>Online 2-player turn-based chess</p>
+        </div>
+      </div>
+
+      <div id="connectionBadge" class="connection-badge offline">
+        Offline
+      </div>
+    </header>
+
+    <main>
+      <section id="setupWarning" class="setup-warning hidden">
+        <strong>Supabase not configured yet.</strong>
+        Open <code>app.js</code> and replace <code>SUPABASE_URL</code> and
+        <code>SUPABASE_ANON_KEY</code> with your project values.
+      </section>
+
+      <!-- Guest Login Screen -->
+      <section id="authScreen" class="screen card auth-card">
+        <div class="hero-icon">♚</div>
+        <h2>Welcome to GitChess Pro</h2>
+        <p class="muted">
+          Enter a display name. This is a simple guest login, no password needed.
+        </p>
+
+        <div class="form-group">
+          <label for="playerNameInput">Display Name</label>
+          <input
+            id="playerNameInput"
+            type="text"
+            maxlength="20"
+            placeholder="Example: Justine"
+          />
+        </div>
+
+        <button id="saveNameBtn" class="btn primary">
+          Continue
+        </button>
+
+        <p id="authMessage" class="message"></p>
+      </section>
+
+      <!-- Lobby Screen -->
+      <section id="lobbyScreen" class="screen card hidden">
+        <div class="section-header">
+          <div>
+            <h2>Lobby</h2>
+            <p class="muted">Create a match or join your friend’s match link.</p>
+          </div>
+          <button id="changeNameBtn" class="btn ghost">Change Name</button>
+        </div>
+
+        <div class="player-box">
+          <span>Your Guest ID:</span>
+          <strong id="playerIdText"></strong>
+        </div>
+
+        <div class="lobby-grid">
+          <div class="lobby-panel">
+            <h3>Create New Match</h3>
+            <p class="muted">
+              You will become White. Send the generated link to your friend.
+            </p>
+            <button id="createMatchBtn" class="btn primary full">
+              Create Match
+            </button>
+          </div>
+
+          <div class="lobby-panel">
+            <h3>Join Existing Match</h3>
+            <p class="muted">
+              Paste a match ID, or open the invite link from your friend.
+            </p>
+
+            <div class="form-group">
+              <label for="matchIdInput">Match ID</label>
+              <input
+                id="matchIdInput"
+                type="text"
+                placeholder="Paste match UUID here"
+              />
+            </div>
+
+            <button id="joinMatchBtn" class="btn secondary full">
+              Join Match
+            </button>
+          </div>
+        </div>
+
+        <div id="createdLinkBox" class="created-link-box hidden">
+          <label>Your Match Link</label>
+          <div class="copy-row">
+            <input id="matchLinkInput" type="text" readonly />
+            <button id="copyLinkBtn" class="btn secondary">Copy</button>
+          </div>
+        </div>
+
+        <p id="lobbyMessage" class="message"></p>
+      </section>
+
+      <!-- Game Screen -->
+      <section id="gameScreen" class="screen game-layout hidden">
+        <div class="board-card">
+          <div id="chessBoard" class="chess-board" aria-label="Chess board"></div>
+        </div>
+
+        <aside class="side-panel card">
+          <div class="match-title">
+            <h2>Match</h2>
+            <button id="leaveMatchBtn" class="btn ghost">Lobby</button>
+          </div>
+
+          <div id="gameStatus" class="game-status">
+            Loading...
+          </div>
+
+          <div class="match-actions">
+            <button id="resignBtn" class="btn danger full">
+                Resign
+            </button>
+        </div>
+
+          <div class="info-list">
+            <div>
+              <span>Your Color</span>
+              <strong id="playerColorText">-</strong>
+            </div>
+            <div>
+              <span>Turn</span>
+              <strong id="turnText">-</strong>
+            </div>
+            <div>
+              <span>White Player</span>
+              <strong id="whitePlayerText">-</strong>
+            </div>
+            <div>
+              <span>Black Player</span>
+              <strong id="blackPlayerText">Waiting...</strong>
+            </div>
+          </div>
+
+          <div class="share-box">
+            <label>Invite / Match Link</label>
+            <div class="copy-row">
+              <input id="activeMatchLinkInput" type="text" readonly />
+              <button id="copyActiveLinkBtn" class="btn secondary">Copy</button>
+            </div>
+          </div>
+
+          <div class="fen-box">
+            <label>Current FEN</label>
+            <textarea id="fenOutput" readonly></textarea>
+          </div>
+
+          <div class="chat-box">
+            <div class="chat-header">
+                <h3>Match Chat</h3>
+                <span>Live</span>
+            </div>
+
+            <div id="chatMessages" class="chat-messages">
+                <p class="chat-empty">No messages yet.</p>
+            </div>
+
+            <div class="chat-form">
+                <input
+                id="chatInput"
+                type="text"
+                maxlength="300"
+                placeholder="Type message..."
+                />
+                <button id="sendChatBtn" class="btn secondary">
+                Send
+                </button>
+            </div>
+            </div>
+
+          <div class="rules-box">
+            <h3>How to play</h3>
+            <ul>
+              <li>White creates the match.</li>
+              <li>Black joins using the match link.</li>
+              <li>Drag a piece or click a piece then click a target square.</li>
+              <li>Pawn promotion automatically promotes to Queen.</li>
+            </ul>
+          </div>
+
+          <p id="gameMessage" class="message"></p>
+        </aside>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
